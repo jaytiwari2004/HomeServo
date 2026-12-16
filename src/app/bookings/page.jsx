@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAllBookings } from "../../services/bookingApi";
+import {
+    getAllBookings,
+    cancelCustomerBooking
+} from "../../services/bookingApi";
 import { useRouter } from "next/navigation";
 
 export default function BookingsPage() {
@@ -10,6 +13,34 @@ export default function BookingsPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const router = useRouter();
+
+const handleCancelBooking = async (bookingId) => {
+    const confirmed = window.confirm(
+        "Are you sure you want to cancel this booking?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const updatedBooking = await cancelCustomerBooking(bookingId);
+
+        setBookings((prevBookings) =>
+            prevBookings.map((booking) =>
+                booking.id === bookingId
+                    ? { ...booking, status: updatedBooking.status }
+                    : booking
+            )
+        );
+
+        alert("Booking cancelled successfully.");
+    } catch (error) {
+        console.error("Cancellation failed:", error);
+        alert(
+            error.response?.data?.message ||
+            "Unable to cancel booking."
+        );
+    }
+};
 
     useEffect(() => {
 
@@ -185,6 +216,20 @@ export default function BookingsPage() {
                                         </span>
 
                                     </div>
+
+{booking.status === "PENDING" && (
+    <div className="mt-5 flex justify-end">
+        <button
+            onClick={(e) => {
+                e.stopPropagation();
+                handleCancelBooking(booking.id);
+            }}
+            className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg font-semibold transition"
+        >
+            Cancel Booking
+        </button>
+    </div>
+)}
 
                                 </div>
 

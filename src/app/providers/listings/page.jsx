@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
 getProviderListings,
 deleteProviderListing
@@ -63,10 +64,24 @@ export default function ProviderListingsPage() {
     }
 
     return (
-        <main className="p-8">
-            <h1 className="text-2xl font-bold mb-6">
-                My Service Listings
-            </h1>
+
+
+       <main className="p-8">
+
+    <div className="flex items-center justify-between w-full mb-6">
+
+        <h1 className="text-2xl font-bold">
+            My Service Listings
+        </h1>
+
+        <Link
+            href="/providers/listings/create"
+            className="bg-blue-700 hover:bg-blue-800 text-white px-3 py-2 rounded-lg font-semibold transition"
+        >
+            + Add New Service
+        </Link>
+
+    </div>
 
             {listings.length === 0 ? (
                 <p>You have not created any listings yet.</p>

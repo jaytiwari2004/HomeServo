@@ -74,6 +74,16 @@ export default function BookingDetailsPage() {
         );
     }
 
+    const serviceName =
+        booking.listing?.category?.name ||
+        booking.service?.name ||
+        "N/A";
+
+    const servicePrice =
+        booking.listing?.price ??
+        booking.service?.price ??
+        "N/A";
+
     const bookingDate = booking.bookingDate
         ? new Date(booking.bookingDate)
         : null;
@@ -113,7 +123,7 @@ export default function BookingDetailsPage() {
                             </p>
 
                             <h1 className="text-3xl font-black text-zinc-900 mt-1">
-                                {booking.service?.name || "Service"}
+                                {serviceName === "N/A" ? "Service" : serviceName}
                             </h1>
                         </div>
 
@@ -143,7 +153,7 @@ export default function BookingDetailsPage() {
                             </p>
 
                             <p className="text-lg font-bold text-zinc-900">
-                                {booking.service?.name || "N/A"}
+                                {serviceName}
                             </p>
                         </div>
 
@@ -154,7 +164,7 @@ export default function BookingDetailsPage() {
                             </p>
 
                             <p className="text-lg font-bold text-zinc-900">
-                                ₹{booking.service?.price ?? "N/A"}
+                                ₹{servicePrice}
                             </p>
                         </div>
 

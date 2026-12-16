@@ -18,3 +18,32 @@ export const createBooking = async (booking) => {
 export const deleteBooking = async (id) => {
     await api.delete(`/bookings/${id}`);
 };
+
+
+export const createMarketplaceBooking = async (listingId, bookingDate) => {
+    const response = await api.post(
+        `/bookings/marketplace/${listingId}`,
+        { bookingDate }
+    );
+
+    return response.data;
+};
+
+export const getProviderBookings = async () => {
+    const response = await api.get("/bookings/provider/my");
+    return response.data;
+};
+
+export const updateBookingStatus = async (bookingId, status) => {
+    const response = await api.patch(
+        `/bookings/${bookingId}/status`,
+        { status }
+    );
+
+    return response.data;
+};
+
+export const cancelCustomerBooking = async (bookingId) => {
+    const response = await api.patch(`/bookings/${bookingId}/cancel`);
+    return response.data;
+};

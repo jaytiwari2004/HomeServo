@@ -42,14 +42,25 @@ const Navbar = () => {
                 <div className="hidden items-center gap-8 lg:flex">
 
                     {/* Role Based Navigation */}
-                    {user && (
-                        <Link
-                            href={isProvider ? "/provider/services" : "/bookings"}
-                            className="text-[14px] font-semibold text-[#4e73df] transition-colors hover:text-[#3f5fc4]"
-                        >
-                            {isProvider ? "My Services" : "My Bookings"}
-                        </Link>
-                    )}
+                   {user && (
+    <>
+        <Link
+            href={isProvider ? "/providers/listings" : "/bookings"}
+            className="text-[14px] font-semibold text-[#4e73df] transition-colors hover:text-[#3f5fc4]"
+        >
+            {isProvider ? "My Services" : "My Bookings"}
+        </Link>
+
+        {isProvider && (
+            <Link
+                href="/providers/bookings"
+                className="text-[14px] font-semibold text-[#4e73df] transition-colors hover:text-[#3f5fc4]"
+            >
+                Booking Management
+            </Link>
+        )}
+    </>
+)}
 
                     <Link
                         href="/blog"
