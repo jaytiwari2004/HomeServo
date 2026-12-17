@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getAllCategories } from "@/services/categoryApi";
 import { getListingsByCategory } from "@/services/providerListingApi";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 export default function MarketplacePage() {
 
@@ -13,6 +14,8 @@ export default function MarketplacePage() {
     const [error, setError] = useState("");
     const [providers, setProviders] = useState([]);
     const [providersLoading, setProvidersLoading] = useState(false);
+    const searchParams = useSearchParams();
+    const categoryId = searchParams.get("categoryId");
 
     useEffect(() => {
 
@@ -35,6 +38,12 @@ export default function MarketplacePage() {
         fetchCategories();
 
     }, []);
+
+useEffect(() => {
+    if (categoryId) {
+        setSelectedCategory(Number(categoryId));
+    }
+}, [categoryId]);
 
     useEffect(() => {
 
@@ -67,30 +76,10 @@ export default function MarketplacePage() {
     <main className="p-8">
 
         <h1 className="text-2xl font-bold mb-6">
-            Explore Services
-        </h1>
+    {categories.find(category => category.id === Number(categoryId))?.name || "Available Services"} Providers
+</h1>
 
-        {loading ? (
-            <p>Loading categories...</p>
-        ) : error ? (
-            <p>{error}</p>
-        ) : (
-            categories.map((category) => (
-                <div
-                    key={category.id}
-                    onClick={() => setSelectedCategory(category.id)}
-                    className={`border rounded-xl p-4 mb-4 cursor-pointer ${
-                        selectedCategory === category.id
-                            ? "border-blue-600 bg-blue-50"
-                            : "hover:border-gray-400"
-                    }`}
-                >
-                    <h2 className="font-bold text-lg">
-                        {category.name}
-                    </h2>
-                </div>
-            ))
-        )}
+      
 
         {selectedCategory && (
             <section className="mt-8">
@@ -124,8 +113,11 @@ export default function MarketplacePage() {
                             <p className="font-semibold mt-2">
                                 Price: ₹{provider.price}
                             </p>
-                            <Link href={`/marketplace/listings/${provider.id}`}>
-    View Details
+                            <Link
+    href={`/marketplace/listings/${provider.id}`}
+    className="inline-block mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md"
+>
+    View Details →
 </Link>
                         </div>
                     ))

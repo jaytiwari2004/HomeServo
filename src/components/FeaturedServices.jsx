@@ -2,15 +2,14 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getAllProviderProfiles } from '../services/providerProfileApi';
+import { getAllCategories } from '../services/categoryApi';
 import { Star, Heart, MapPin } from 'lucide-react';
 
 
 const FeaturedServices = () => {
     const router = useRouter();
-    const [activeCategory, setActiveCategory] = useState("All");
-
-    const categories = ["All", "Home service", "Electricity", "Handcraft", "Plumber", "Mechanic", "More"];
-
+    const [activeCategory, setActiveCategory] = useState(null);
+    const [categories, setCategories] = useState([]);
     const [services, setServices] = useState([]);
     const [error, setError] = useState("");
 
@@ -26,11 +25,32 @@ const FeaturedServices = () => {
         };
 
         loadProviderProfiles();
+
+        const loadCategories = async () => {
+            try {
+                const data = await getAllCategories();
+                setCategories(data);
+            } catch (error) {
+                console.error(error);
+                setError("Unable to load categories");
+            }
+        };
+
+        loadCategories();
     }, []);
 
-    const filteredServices = activeCategory === "All"
+    const filteredServices = activeCategory === null
         ? services
-        : services.filter(service => service.category === activeCategory);
+        : services.filter((service) => {
+            const serviceCategory = service.category;
+            const serviceCategoryId = service.categoryId ?? serviceCategory?.id;
+            const serviceCategoryName = typeof serviceCategory === "string"
+                ? serviceCategory
+                : serviceCategory?.name ?? service.categoryName;
+
+            return Number(serviceCategoryId) === activeCategory.id
+                || serviceCategoryName?.toLowerCase() === activeCategory.name.toLowerCase();
+        });
 
     return (
         <section className="py-16">
@@ -44,17 +64,26 @@ const FeaturedServices = () => {
                 )}
 
                 {/* Categories Filter */}
-                <div className="flex flex-wrap gap-2.5 mb-12">
-                    {categories.map((cat, idx) => (
+                <div className="mb-12 flex flex-wrap gap-2.5">
+                    <button
+                        onClick={() => setActiveCategory(null)}
+                        className={`rounded-full border px-6 py-2 text-[13px] font-bold transition-all ${activeCategory === null
+                            ? "border-[#4e73df] bg-[#4e73df] text-white"
+                            : "border-zinc-100 bg-white text-zinc-500 hover:border-[#4e73df] hover:text-[#4e73df]"
+                            }`}
+                    >
+                        All
+                    </button>
+                    {categories.map((category) => (
                         <button
-                            key={idx}
-                            onClick={() => setActiveCategory(cat)}
-                            className={`px-6 py-2 rounded-full text-[13px] font-bold transition-all border ${activeCategory === cat
-                                ? "bg-[#4e73df] text-white border-[#4e73df]"
-                                : "bg-white text-zinc-500 border-zinc-100 hover:border-[#4e73df] hover:text-[#4e73df]"
+                            key={category.id}
+                            onClick={() => setActiveCategory(category)}
+                            className={`rounded-full border px-6 py-2 text-[13px] font-bold transition-all ${activeCategory?.id === category.id
+                                ? "border-[#4e73df] bg-[#4e73df] text-white"
+                                : "border-zinc-100 bg-white text-zinc-500 hover:border-[#4e73df] hover:text-[#4e73df]"
                                 }`}
                         >
-                            {cat}
+                            {category.name}
                         </button>
                     ))}
                 </div>
@@ -62,7 +91,7 @@ const FeaturedServices = () => {
                 {/* Services Grid or Empty State */}
                 {filteredServices.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {filteredServices.map((service, idx) => (
+                        {filteredServices.map((service) => (
                             <div
                                 key={service.id}
                                 onClick={() => router.push(`/providers/${service.id}`)}
@@ -117,9 +146,9 @@ const FeaturedServices = () => {
                 ) : (
                     <div className="py-20 text-center bg-zinc-50 rounded-[2rem] border-2 border-dashed border-zinc-100">
                         <p className="text-xl font-bold text-zinc-400">Services Not Available</p>
-                        <p className="text-sm text-zinc-400 mt-2">We're expanding! Check back later for experts in this category.</p>
+                        <p className="text-sm text-zinc-400 mt-2">We&apos;re expanding! Check back later for experts in this category.</p>
                         <button
-                            onClick={() => setActiveCategory("All")}
+                            onClick={() => setActiveCategory(null)}
                             className="mt-6 text-[#4e73df] font-bold text-sm hover:underline"
                         >
                             Explore all available services
@@ -130,7 +159,7 @@ const FeaturedServices = () => {
                 {/* View All Button */}
                 <div className="flex justify-center mt-10">
                     <button
-                        onClick={() => setActiveCategory("All")}
+                        onClick={() => setActiveCategory(null)}
                         className="px-10 py-3 rounded-xl border border-[#4e73df]/20 text-[#4e73df] font-bold text-sm hover:bg-[#4e73df] hover:text-white transition-all duration-300"
                     >
                         View all

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -45,11 +46,23 @@ export default function ListingDetailsPage() {
 
     return (
         <main className="max-w-3xl mx-auto p-8">
+
+            {/* Back Button */}
+            <div className="flex justify-start mb-4">
+                <button
+                    onClick={() => router.back()}
+                    className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-700 hover:bg-gray-100 transition"
+                >
+                    ← Back
+                </button>
+            </div>
+
             <h1 className="text-3xl font-bold mb-6">
                 Service Details
             </h1>
 
             <div className="border rounded-xl p-6 shadow-sm">
+
                 <h2 className="text-2xl font-bold">
                     {listing.providerName}
                 </h2>
@@ -65,12 +78,14 @@ export default function ListingDetailsPage() {
                 <p className="text-xl font-bold mt-5">
                     Price: ₹{listing.price}
                 </p>
+
                 <button
-    onClick={() => router.push(`/marketplace/listings/${id}/book`)}
-    className="mt-6 w-full rounded-xl bg-blue-600 py-3 text-white font-bold hover:bg-blue-700"
->
-    Book Service
-</button>
+                    onClick={() => router.push(`/marketplace/listings/${id}/book`)}
+                    className="mt-6 w-full rounded-xl bg-blue-600 py-3 text-white font-bold hover:bg-blue-700"
+                >
+                    Book Service
+                </button>
+
             </div>
         </main>
     );

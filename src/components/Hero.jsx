@@ -1,8 +1,12 @@
+"use client";
+
 import React from 'react';
 import Image from 'next/image';
 import { Search } from 'lucide-react';
 
 const Hero = () => {
+    const [searchTerm, setSearchTerm] = React.useState("");
+
     const categories = [
         { name: "Home care", active: true },
         { name: "Electrician", active: false },
@@ -10,6 +14,17 @@ const Hero = () => {
         { name: "Plumber", active: false },
         { name: "Handcraft", active: false },
     ];
+
+    const searchServices = (term = searchTerm) => {
+        const query = term.trim();
+        if (!query) return;
+
+        window.dispatchEvent(new CustomEvent("homeservo:service-search", { detail: query }));
+        document.getElementById("featured-services")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
+    };
 
     return (
         <div className="hero-container relative flex h-[580px] w-full flex-col items-center justify-center px-4 text-center text-white sm:h-[620px]">
@@ -80,21 +95,35 @@ const Hero = () => {
                     Connect with Reliable <br /> Professionals Home Service
                 </h1>
 
-                <div className="search-container flex w-full max-w-2xl items-center gap-2 rounded-2xl bg-white p-2">
+                <form
+                    className="search-container flex w-full max-w-2xl items-center gap-2 rounded-2xl bg-white p-2"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        searchServices();
+                    }}
+                >
                     <input
                         type="text"
                         placeholder="Search service"
+                        value={searchTerm}
+                        onChange={(event) => setSearchTerm(event.target.value)}
                         className="w-full bg-transparent px-4 py-3 text-[15px] text-zinc-900 outline-none placeholder:text-zinc-400"
                     />
-                    <button className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#91acf3] text-white transition-all hover:bg-[#7a96e0]">
+                    <button
+                        type="submit"
+                        aria-label="Search services"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#91acf3] text-white transition-all hover:bg-[#7a96e0]"
+                    >
                         <Search className="h-5 w-5" />
                     </button>
-                </div>
+                </form>
 
                 <div className="flex flex-wrap items-center justify-center gap-3">
                     {categories.map((cat, idx) => (
                         <button
+                            type="button"
                             key={idx}
+                            onClick={() => searchServices(cat.name)}
                             className="rounded-xl px-5 py-2 text-[13px] font-semibold transition-all bg-[#44588e] text-white hover:bg-[#354673] shadow-lg"
                         >
                             {cat.name}
