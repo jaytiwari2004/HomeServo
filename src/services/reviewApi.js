@@ -18,3 +18,8 @@ export const createReview = async (review) => {
 export const deleteReview = async (id) => {
     await api.delete(`/reviews/${id}`);
 };
+
+export const getProviderReviews = async () => {
+    const response = await api.get("/reviews/provider/my");
+    return response.data;
+};

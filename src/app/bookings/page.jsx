@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import {
-    getAllBookings,
+    getCustomerBookings,
     cancelCustomerBooking
 } from "../../services/bookingApi";
+
 import { useRouter } from "next/navigation";
 
 export default function BookingsPage() {
@@ -44,47 +45,39 @@ const handleCancelBooking = async (bookingId) => {
 
     useEffect(() => {
 
-        const loadBookings = async () => {
+    const loadBookings = async () => {
 
-            try {
+        try {
+            const storedUser = localStorage.getItem("user");
 
-                const data = await getAllBookings();
-
-                console.log("Bookings:", data);
-
-                // Temporary:
-                // Customer ID 2 is our test customer
-                const storedUser = localStorage.getItem("user");
-
-                if (!storedUser) {
-                    router.replace("/login");
-                    return;
-                }
-
-                const user = JSON.parse(storedUser);
-
-                const customerBookings = data.filter(
-                    (booking) => booking.customer?.id === user.id
-                );
-
-                setBookings(customerBookings);
-
-            } catch (error) {
-
-                console.error("Bookings load error:", error);
-
-                setError("Unable to load bookings");
-
-            } finally {
-
-                setLoading(false);
-
+            if (!storedUser) {
+                router.replace("/login");
+                return;
             }
-        };
 
-        loadBookings();
+            // Backend identifies customer through JWT
+            const data = await getCustomerBookings();
 
-    }, []);
+            console.log("Customer Bookings:", data);
+
+            setBookings(data);
+
+        } catch (error) {
+
+            console.error("Bookings load error:", error);
+
+            setError("Unable to load bookings");
+
+        } finally {
+
+            setLoading(false);
+
+        }
+    };
+
+    loadBookings();
+
+}, [router]);
 
 
     if (loading) {
@@ -165,13 +158,13 @@ const handleCancelBooking = async (bookingId) => {
                                         </p>
 
                                         <h2 className="text-xl font-black text-zinc-900">
-                                            {booking.service?.name || "Service"}
+                                            {booking.categoryName || "Service"}
                                         </h2>
 
                                         <p className="text-zinc-500 mt-2">
                                             Provider:{" "}
                                             <span className="font-semibold text-zinc-700">
-                                                {booking.provider?.name || "Provider"}
+                                                {booking.providerName || "Provider"}
                                             </span>
                                         </p>
 

@@ -124,19 +124,17 @@ export default function BookingPage() {
             return;
         }
 
-        const user = JSON.parse(storedUser);
+      //  const user = JSON.parse(storedUser);
         try {
 
             setLoading(true);
             setError("");
 
             const bookingData = {
-                customer: { id: user.id },
-                provider: { id: providerUserId },
-                service: { id: Number(selectedServiceId) },
-                bookingDate: `${bookingDate}T${bookingTime}:00`,
-                status: "PENDING"
-            };
+    providerId: providerUserId,
+    serviceId: Number(selectedServiceId),
+    bookingDate: `${bookingDate}T${bookingTime}:00`
+};
             console.log("Sending booking:", bookingData);
 
             const response = await createBooking(bookingData);

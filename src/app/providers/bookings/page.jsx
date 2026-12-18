@@ -6,12 +6,15 @@ import {
     getProviderBookings,
     updateBookingStatus
 } from "@/services/bookingApi";
+import { getProviderReviews } from "../../../services/reviewApi";
 
 export default function ProviderBookingsPage() {
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
+const [reviews, setReviews] = useState([]);
+    
+    
 const handleStatusUpdate = async (bookingId, status) => {
     try {
         const updatedBooking = await updateBookingStatus(bookingId, status);
@@ -32,6 +35,13 @@ const handleStatusUpdate = async (bookingId, status) => {
             try {
                 const data = await getProviderBookings();
                 setBookings(data);
+
+                try {
+                    const reviewData = await getProviderReviews();
+                    setReviews(reviewData);
+                } catch (error) {
+                    console.error("Failed to load reviews:", error);
+                }
             } catch (err) {
                 console.error("Error fetching bookings:", err);
                 setError("Unable to load bookings.");
@@ -74,7 +84,12 @@ const handleStatusUpdate = async (bookingId, status) => {
                 ) : (
                     <div className="grid gap-6">
 
-                        {bookings.map((booking) => (
+                        {bookings.map((booking) => {
+                            const review = reviews.find(
+                                (item) => item.bookingId === booking.id
+                            );
+
+                            return (
                             <div
                                 key={booking.id}
                                 className="bg-white border rounded-xl p-6 shadow-sm"
@@ -85,9 +100,25 @@ const handleStatusUpdate = async (bookingId, status) => {
                                         Booking #{booking.id}
                                     </h2>
 
-                                    <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">
-                                        {booking.status}
-                                    </span>
+                                    <div className="flex flex-col items-end">
+                                        <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">
+                                            {booking.status}
+                                        </span>
+
+                                        {booking.status === "COMPLETED" && review && (
+                                            <div className=" p-3 bg-gray-50 border rounded-lg mt-2">
+                                                <p className="font-semibold text-gray-800">
+                                                    Customer Rating: {"⭐".repeat(review.rating)} ({review.rating}/5)
+                                                </p>
+
+                                                <p className="text-gray-600 text-sm ">
+                                                    {review.comment || "No comment provided"}
+                                                </p>
+
+                                              
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
 
                                 {/* Booking Details */}
@@ -163,7 +194,8 @@ const handleStatusUpdate = async (bookingId, status) => {
 
                                 </div>
                             </div>
-                        ))}
+                            );
+                        })}
 
                     </div>
                 )}

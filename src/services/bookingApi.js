@@ -5,6 +5,11 @@ export const getAllBookings = async () => {
     return response.data;
 };
 
+export const getCustomerBookings = async () => {
+    const response = await api.get("/bookings/customer/my");
+    return response.data;
+};
+
 export const getBookingById = async (id) => {
     const response = await api.get(`/bookings/${id}`);
     return response.data;
@@ -47,3 +52,9 @@ export const cancelCustomerBooking = async (bookingId) => {
     const response = await api.patch(`/bookings/${bookingId}/cancel`);
     return response.data;
 };
+
+export const createReview = async (reviewData) => {
+    const response = await api.post("/reviews", reviewData);
+    return response.data;
+};
+

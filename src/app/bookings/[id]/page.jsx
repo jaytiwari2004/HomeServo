@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { getBookingById } from "../../../services/bookingApi";
+//import { getBookingById } from "../../../services/bookingApi";
+import { getBookingById, createReview } from "../../../services/bookingApi";
 
 export default function BookingDetailsPage() {
     const params = useParams();
@@ -13,6 +14,12 @@ export default function BookingDetailsPage() {
     const [booking, setBooking] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
+const [rating, setRating] = useState(0);
+const [comment, setComment] = useState("");
+const [reviewLoading, setReviewLoading] = useState(false);
+const [reviewMessage, setReviewMessage] = useState("");
+
 
     useEffect(() => {
         const loadBooking = async () => {
@@ -74,15 +81,10 @@ export default function BookingDetailsPage() {
         );
     }
 
-    const serviceName =
-        booking.listing?.category?.name ||
-        booking.service?.name ||
-        "N/A";
+    const serviceName = booking.categoryName || "N/A";
 
-    const servicePrice =
-        booking.listing?.price ??
-        booking.service?.price ??
-        "N/A";
+    const servicePrice = booking.price ?? "N/A";
+
 
     const bookingDate = booking.bookingDate
         ? new Date(booking.bookingDate)
@@ -175,7 +177,7 @@ export default function BookingDetailsPage() {
                             </p>
 
                             <p className="text-lg font-bold text-zinc-900">
-                                {booking.provider?.name || "N/A"}
+                                {booking.providerName || "N/A"}
                             </p>
 
                             <p className="text-sm text-zinc-500 mt-1">
@@ -190,7 +192,7 @@ export default function BookingDetailsPage() {
                             </p>
 
                             <p className="text-lg font-bold text-zinc-900">
-                                {booking.customer?.name || "N/A"}
+                                {booking.customerName || "N/A"}
                             </p>
 
                             <p className="text-sm text-zinc-500 mt-1">
@@ -257,6 +259,90 @@ export default function BookingDetailsPage() {
                             </p>
                         )}
                     </div>
+
+
+{/* Review Section */}
+{booking.status === "COMPLETED" && (
+    <div className="mt-8 rounded-2xl border border-zinc-200 p-6">
+
+        <h2 className="text-xl font-black text-zinc-900 mb-2">
+            Rate Your Experience
+        </h2>
+
+        <p className="text-sm text-zinc-500 mb-4">
+            Share your experience with this service provider.
+        </p>
+
+        {/* Star Rating */}
+        <div className="flex gap-2 mb-5">
+            {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                    key={star}
+                    type="button"
+                    onClick={() => setRating(star)}
+                    className={`text-3xl transition ${
+                        star <= rating
+                            ? "text-yellow-400"
+                            : "text-zinc-300"
+                    }`}
+                >
+                    ★
+                </button>
+            ))}
+        </div>
+
+        {/* Comment */}
+        <textarea
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="Write your experience..."
+            rows={4}
+            className="w-full border border-zinc-200 rounded-xl p-4 outline-none focus:border-[#4e73df]"
+        />
+
+        {/* Submit */}
+        <button
+            type="button"
+            disabled={reviewLoading || rating === 0}
+            onClick={async () => {
+                try {
+                    setReviewLoading(true);
+                    setReviewMessage("");
+
+                    await createReview({
+                        bookingId: Number(booking.id),
+                        rating,
+                        comment
+                    });
+
+                    setReviewMessage("Review submitted successfully!");
+                    setRating(0);
+                    setComment("");
+
+                } catch (error) {
+                    setReviewMessage(
+                        error.response?.data?.message ||
+                        "Unable to submit review."
+                    );
+                } finally {
+                    setReviewLoading(false);
+                }
+            }}
+            className="mt-4 bg-[#4e73df] hover:bg-blue-700 disabled:opacity-50 text-white px-6 py-3 rounded-xl font-bold"
+        >
+            {reviewLoading ? "Submitting..." : "Submit Review"}
+        </button>
+
+        {reviewMessage && (
+            <p className="mt-3 text-sm font-semibold text-zinc-700">
+                {reviewMessage}
+            </p>
+        )}
+
+    </div>
+)}
+
+
                 </div>
             </div>
         </main>
