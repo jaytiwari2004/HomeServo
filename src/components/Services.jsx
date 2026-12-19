@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import React, { useEffect, useState } from 'react';
+import { useRouter } from "next/navigation";
 
 import { getAllCategories } from '../services/categoryApi';
 
@@ -13,6 +14,7 @@ const Services = () => {
     const [showAll, setShowAll] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [error, setError] = useState("");
+    const router = useRouter();
 
     const imageMap = {
         "ac repair": "/AC Repair.png",
@@ -135,11 +137,20 @@ const Services = () => {
             {visibleCategories.length > 0 ? (
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     {visibleCategories.map((category) => (
-                        <Link
+                        <div
                             key={category.id}
-                            href={`/marketplace?categoryId=${category.id}`}
-                            className="group overflow-hidden rounded-2xl border border-zinc-100 bg-white shadow-sm transition-all duration-300 hover:shadow-xl"
-                        >
+    onClick={() => {
+        const user = localStorage.getItem("user");
+
+        if (!user) {
+            router.push("/login");
+            return;
+        }
+
+        router.push(`/marketplace?categoryId=${category.id}`);
+    }}
+    className="group cursor-pointer overflow-hidden rounded-2xl border border-zinc-100 bg-white shadow-sm transition-all duration-300 hover:shadow-xl"
+>
                             <div className="relative h-44 overflow-hidden">
                                 <Image
                                     src={imageMap[category.name.toLowerCase()] || "/hero.png"}
@@ -155,7 +166,7 @@ const Services = () => {
                                     {category.name}
                                 </h3>
                             </div>
-                        </Link>
+                        </div>
                     ))}
                 </div>
             ) : searchTerm && categories.length > 0 ? (

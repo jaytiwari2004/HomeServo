@@ -94,7 +94,16 @@ const FeaturedServices = () => {
                         {filteredServices.map((service) => (
                             <div
                                 key={service.id}
-                                onClick={() => router.push(`/providers/${service.id}`)}
+                                onClick={() => {
+    const user = localStorage.getItem("user");
+
+    if (!user) {
+        router.push("/login");
+        return;
+    }
+
+    router.push(`/providers/${service.id}`);
+}}
                                 className="group cursor-pointer"
                             >
                                 <div className="relative aspect-[4/3.5] rounded-[1.5rem] overflow-hidden mb-5 border border-zinc-50 shadow-sm">
