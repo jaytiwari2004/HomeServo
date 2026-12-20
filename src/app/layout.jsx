@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import "./globals.css";
+import ChatAssistant from "@/components/ChatAssistant";
 
 const monaSans = localFont({
   src: [
@@ -42,6 +43,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className={`${monaSans.variable} font-sans antialiased`}>
         {children}
+        <ChatAssistant />
       </body>
     </html>
   );
